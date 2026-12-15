@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "minAppVersion": "0.0.0",
+  "features": {
+    "navigation": true
+  },
+  "reportsCsvUrl": null,
+  "reportFormUrl": null,
+  "packs": [
+    {
+      "id": "dk",
+      "manifestUrl": "https://dulvf1.github.io/mc-kurvedata/packs/dk/manifest.json"
+    }
+  ]
+}

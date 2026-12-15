@@ -1,0 +1,141 @@
+# Builds the Danish curvy-road data from OpenStreetMap.
+# Start it by hand: Actions -> "Curvature DK" -> "Run workflow".
+name: Curvature DK
+
+on:
+  workflow_dispatch:
+    inputs:
+      min_score:
+        description: "Minimum curvature score (300 = mildly curvy, 1000 = very curvy)"
+        required: true
+        default: "300"
+      commit:
+        description: "Commit curvy.geojson and top50.gpx to packs/dk/"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: curvature-dk
+  cancel-in-progress: false
+
+env:
+  PBF_URL: https://download.geofabrik.de/europe/denmark-latest.osm.pbf
+  MAX_BYTES: "5000000"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check input
+        env:
+          MIN_SCORE: ${{ inputs.min_score }}
+        run: |
+          [[ "$MIN_SCORE" =~ ^[0-9]+$ ]] || { echo "::error::min_score must be a whole number"; exit 1; }
+
+      - name: Read pinned curvature version
+        id: pin
+        run: echo "sha=$(tr -d '[:space:]' < scripts/curvature-version.txt)" >> "$GITHUB_OUTPUT"
+
+      - name: Check out curvature (pinned)
+        uses: actions/checkout@v6
+        with:
+          repository: adamfranco/curvature
+          ref: ${{ steps.pin.outputs.sha }}
+          path: curvature-src
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install curvature and osmium-tool
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q osmium-tool
+          python -m pip install --upgrade pip
+          python -m pip install ./curvature-src
+          test "$(git -C curvature-src rev-parse HEAD)" = "${{ steps.pin.outputs.sha }}"
+
+      - name: Tests (incl. curvature on a small synthetic map)
+        env:
+          CURVATURE_DIR: curvature-src
+        run: python -m unittest discover -s tests -v
+
+      - name: Download Geofabrik Denmark
+        run: |
+          mkdir -p work
+          cd work
+          curl -fsSL --retry 3 -o denmark-latest.osm.pbf "$PBF_URL"
+          curl -fsSL --retry 3 -o denmark-latest.osm.pbf.md5 "$PBF_URL.md5"
+          md5sum -c denmark-latest.osm.pbf.md5
+          ls -l denmark-latest.osm.pbf
+          echo "OSM_TIMESTAMP=$(osmium fileinfo -g header.option.osmosis_replication_timestamp denmark-latest.osm.pbf || true)" >> "$GITHUB_ENV"
+
+      - name: Run curvature
+        run: scripts/run_curvature.sh curvature-src work/denmark-latest.osm.pbf work/raw.geojson "${{ inputs.min_score }}"
+
+      - name: Simplify GeoJSON and write top50.gpx
+        run: |
+          python scripts/curvy_tools.py simplify work/raw.geojson packs/dk/curvy.geojson \
+            --min-score "${{ inputs.min_score }}" --max-bytes "$MAX_BYTES"
+          python scripts/curvy_tools.py top-gpx work/raw.geojson packs/dk/top50.gpx \
+            --min-score "${{ inputs.min_score }}" --count 50
+
+      - name: Fail if curvy.geojson is over 5 MB
+        run: |
+          size=$(stat -c %s packs/dk/curvy.geojson)
+          echo "curvy.geojson: $size bytes (limit $MAX_BYTES)"
+          if [ "$size" -gt "$MAX_BYTES" ]; then
+            echo "::error::curvy.geojson is $size bytes, over the limit of $MAX_BYTES"
+            exit 1
+          fi
+
+      - name: Write manifest
+        run: |
+          python scripts/curvy_tools.py manifest packs/dk/curvy.geojson packs/dk/manifest.json \
+            --base-url "https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}" \
+            --version "$(date -u +%Y-%m-%d)"
+          cat packs/dk/manifest.json
+
+      - name: Summary
+        run: |
+          {
+            echo "### Curvature DK"
+            echo "- OSM data: ${OSM_TIMESTAMP:-unknown}"
+            echo "- curvature: \`${{ steps.pin.outputs.sha }}\`"
+            echo "- min score: ${{ inputs.min_score }}"
+            echo "- curvy.geojson: $(stat -c %s packs/dk/curvy.geojson) bytes"
+            echo ""
+            echo "Top 10:"
+            grep -o '<name>#[0-9]*[^<]*' packs/dk/top50.gpx | head -10 | sed 's/<name>/- /'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v6
+        with:
+          name: curvature-dk
+          path: |
+            packs/dk/curvy.geojson
+            packs/dk/top50.gpx
+            packs/dk/manifest.json
+          retention-days: 90
+          if-no-files-found: error
+
+      - name: Commit to packs/dk/
+        if: ${{ inputs.commit }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add packs/dk/curvy.geojson packs/dk/top50.gpx packs/dk/manifest.json
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+          git commit -m "Update DK curvature data (OSM ${OSM_TIMESTAMP:-unknown}, min score ${{ inputs.min_score }})"
+          git push
