@@ -1,8 +1,8 @@
 {
-  "version": null,
+  "version": "2026-12-16",
   "curvyUrl": "https://dulvf1.github.io/mc-kurvedata/packs/dk/curvy.geojson",
   "toursUrl": "https://dulvf1.github.io/mc-kurvedata/packs/dk/tours.json",
-  "sha256": null,
-  "bytes": 0,
+  "sha256": "a4c0caf4104a9f39e20cdb5570a1077d46491620b8a51e5240af80fbbf5327cd",
+  "bytes": 4582609,
   "attribution": "© OpenStreetMap contributors (ODbL)"
 }
