@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="mc-kurvedata" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>#37 Bukkeskovvej - score 1634</name>
+    <copyright author="OpenStreetMap contributors"><license>https://opendatacommons.org/licenses/odbl/</license></copyright>
+  </metadata>
+  <trk>
+    <name>#37 Bukkeskovvej - score 1634</name>
+    <desc>score 1634, 3.6 km</desc>
+    <number>37</number>
+    <trkseg>
+      <trkpt lat="54.986781" lon="10.847357"/>
+      <trkpt lat="54.986770" lon="10.847402"/>
+      <trkpt lat="54.986730" lon="10.847560"/>
+      <trkpt lat="54.986393" lon="10.848947"/>
+      <trkpt lat="54.986057" lon="10.850333"/>
+      <trkpt lat="54.985797" lon="10.851280"/>
+      <trkpt lat="54.985408" lon="10.852601"/>
+      <trkpt lat="54.985019" lon="10.853921"/>
+      <trkpt lat="54.985002" lon="10.854051"/>
+      <trkpt lat="54.985006" lon="10.854173"/>
+      <trkpt lat="54.985035" lon="10.854277"/>
+      <trkpt lat="54.985080" lon="10.854347"/>
+      <trkpt lat="54.985681" lon="10.854644"/>
+      <trkpt lat="54.986026" lon="10.854779"/>
+      <trkpt lat="54.986488" lon="10.854928"/>
+      <trkpt lat="54.987108" lon="10.854999"/>
+      <trkpt lat="54.987227" lon="10.855086"/>
+      <trkpt lat="54.987289" lon="10.855225"/>
+      <trkpt lat="54.987316" lon="10.855400"/>
+      <trkpt lat="54.987234" lon="10.856359"/>
+      <trkpt lat="54.987152" lon="10.857317"/>
+      <trkpt lat="54.987113" lon="10.857620"/>
+      <trkpt lat="54.987115" lon="10.858028"/>
+      <trkpt lat="54.987162" lon="10.858735"/>
+      <trkpt lat="54.987155" lon="10.859131"/>
+      <trkpt lat="54.987081" lon="10.859529"/>
+      <trkpt lat="54.986865" lon="10.860202"/>
+      <trkpt lat="54.986757" lon="10.860510"/>
+      <trkpt lat="54.986598" lon="10.860789"/>
+      <trkpt lat="54.986118" lon="10.861423"/>
+      <trkpt lat="54.985975" lon="10.861679"/>
+      <trkpt lat="54.985871" lon="10.862044"/>
+      <trkpt lat="54.985756" lon="10.862796"/>
+      <trkpt lat="54.985551" lon="10.863542"/>
+      <trkpt lat="54.985396" lon="10.864036"/>
+      <trkpt lat="54.985242" lon="10.864416"/>
+      <trkpt lat="54.985015" lon="10.864846"/>
+      <trkpt lat="54.984905" lon="10.865056"/>
+      <trkpt lat="54.984789" lon="10.865386"/>
+      <trkpt lat="54.984761" lon="10.865565"/>
+      <trkpt lat="54.984748" lon="10.865771"/>
+      <trkpt lat="54.984769" lon="10.865932"/>
+      <trkpt lat="54.984839" lon="10.866137"/>
+      <trkpt lat="54.985300" lon="10.867083"/>
+      <trkpt lat="54.985533" lon="10.867560"/>
+      <trkpt lat="54.986031" lon="10.868373"/>
+      <trkpt lat="54.986567" lon="10.869163"/>
+      <trkpt lat="54.987102" lon="10.869952"/>
+      <trkpt lat="54.987637" lon="10.870742"/>
+      <trkpt lat="54.987787" lon="10.870866"/>
+      <trkpt lat="54.987916" lon="10.870904"/>
+      <trkpt lat="54.988526" lon="10.870825"/>
+      <trkpt lat="54.988706" lon="10.870873"/>
+      <trkpt lat="54.988827" lon="10.870947"/>
+      <trkpt lat="54.988945" lon="10.871119"/>
+      <trkpt lat="54.989307" lon="10.871749"/>
+      <trkpt lat="54.989758" lon="10.872591"/>
+      <trkpt lat="54.990210" lon="10.873433"/>
+      <trkpt lat="54.990426" lon="10.873751"/>
+      <trkpt lat="54.990696" lon="10.874076"/>
+      <trkpt lat="54.990962" lon="10.874379"/>
+      <trkpt lat="54.991218" lon="10.874628"/>
+      <trkpt lat="54.991779" lon="10.875136"/>
+      <trkpt lat="54.992341" lon="10.875645"/>
+      <trkpt lat="54.992902" lon="10.876154"/>
+      <trkpt lat="54.993167" lon="10.876332"/>
+      <trkpt lat="54.993387" lon="10.876414"/>
+      <trkpt lat="54.993565" lon="10.876444"/>
+      <trkpt lat="54.993694" lon="10.876437"/>
+      <trkpt lat="54.993843" lon="10.876376"/>
+      <trkpt lat="54.993995" lon="10.876233"/>
+      <trkpt lat="54.994305" lon="10.875870"/>
+      <trkpt lat="54.994463" lon="10.875651"/>
+      <trkpt lat="54.994623" lon="10.875222"/>
+      <trkpt lat="54.994771" lon="10.874702"/>
+      <trkpt lat="54.994809" lon="10.874565"/>
+      <trkpt lat="54.994873" lon="10.874358"/>
+      <trkpt lat="54.994891" lon="10.874298"/>
+      <trkpt lat="54.995238" lon="10.873428"/>
+      <trkpt lat="54.995327" lon="10.873216"/>
+      <trkpt lat="54.995433" lon="10.872785"/>
+      <trkpt lat="54.995444" lon="10.872741"/>
+      <trkpt lat="54.995668" lon="10.871803"/>
+      <trkpt lat="54.995893" lon="10.870866"/>
+      <trkpt lat="54.995996" lon="10.870543"/>
+      <trkpt lat="54.996098" lon="10.870266"/>
+      <trkpt lat="54.996151" lon="10.870152"/>
+      <trkpt lat="54.996220" lon="10.870049"/>
+      <trkpt lat="54.996294" lon="10.869993"/>
+      <trkpt lat="54.996416" lon="10.869964"/>
+      <trkpt lat="54.996502" lon="10.869970"/>
+      <trkpt lat="54.997005" lon="10.870273"/>
+      <trkpt lat="54.997220" lon="10.870299"/>
+      <trkpt lat="54.997372" lon="10.870230"/>
+      <trkpt lat="54.997555" lon="10.870125"/>
+      <trkpt lat="54.997665" lon="10.870001"/>
+      <trkpt lat="54.997753" lon="10.869798"/>
+      <trkpt lat="54.997981" lon="10.868905"/>
+      <trkpt lat="54.998054" lon="10.868754"/>
+      <trkpt lat="54.998169" lon="10.868668"/>
+      <trkpt lat="54.998308" lon="10.868637"/>
+      <trkpt lat="54.998677" lon="10.868726"/>
+      <trkpt lat="54.998772" lon="10.868711"/>
+      <trkpt lat="54.998869" lon="10.868644"/>
+    </trkseg>
+  </trk>
+</gpx>

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="mc-kurvedata" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>#44 Dalvej - score 1584</name>
+    <copyright author="OpenStreetMap contributors"><license>https://opendatacommons.org/licenses/odbl/</license></copyright>
+  </metadata>
+  <trk>
+    <name>#44 Dalvej - score 1584</name>
+    <desc>score 1584, 3.0 km</desc>
+    <number>44</number>
+    <trkseg>
+      <trkpt lat="56.721448" lon="8.317617"/>
+      <trkpt lat="56.721392" lon="8.317869"/>
+      <trkpt lat="56.721184" lon="8.318680"/>
+      <trkpt lat="56.721174" lon="8.318913"/>
+      <trkpt lat="56.721186" lon="8.319037"/>
+      <trkpt lat="56.721226" lon="8.319193"/>
+      <trkpt lat="56.721465" lon="8.319657"/>
+      <trkpt lat="56.721509" lon="8.319782"/>
+      <trkpt lat="56.721508" lon="8.319902"/>
+      <trkpt lat="56.721499" lon="8.320007"/>
+      <trkpt lat="56.721284" lon="8.321468"/>
+      <trkpt lat="56.721069" lon="8.322928"/>
+      <trkpt lat="56.720854" lon="8.324388"/>
+      <trkpt lat="56.720664" lon="8.325752"/>
+      <trkpt lat="56.720473" lon="8.327117"/>
+      <trkpt lat="56.720270" lon="8.328220"/>
+      <trkpt lat="56.720180" lon="8.328369"/>
+      <trkpt lat="56.720087" lon="8.328432"/>
+      <trkpt lat="56.719643" lon="8.328162"/>
+      <trkpt lat="56.719412" lon="8.328154"/>
+      <trkpt lat="56.719133" lon="8.328418"/>
+      <trkpt lat="56.718998" lon="8.328501"/>
+      <trkpt lat="56.718680" lon="8.328727"/>
+      <trkpt lat="56.718491" lon="8.328889"/>
+      <trkpt lat="56.718192" lon="8.329633"/>
+      <trkpt lat="56.718108" lon="8.329716"/>
+      <trkpt lat="56.717998" lon="8.329752"/>
+      <trkpt lat="56.717339" lon="8.329356"/>
+      <trkpt lat="56.716680" lon="8.328961"/>
+      <trkpt lat="56.716591" lon="8.328953"/>
+      <trkpt lat="56.716555" lon="8.328979"/>
+      <trkpt lat="56.716518" lon="8.329012"/>
+      <trkpt lat="56.716187" lon="8.329750"/>
+      <trkpt lat="56.715855" lon="8.330488"/>
+      <trkpt lat="56.715398" lon="8.331530"/>
+      <trkpt lat="56.714941" lon="8.332572"/>
+      <trkpt lat="56.714484" lon="8.333613"/>
+      <trkpt lat="56.713952" lon="8.334813"/>
+      <trkpt lat="56.713420" lon="8.336013"/>
+      <trkpt lat="56.712736" lon="8.335346"/>
+      <trkpt lat="56.712052" lon="8.334680"/>
+      <trkpt lat="56.711368" lon="8.334013"/>
+      <trkpt lat="56.711245" lon="8.333929"/>
+      <trkpt lat="56.710847" lon="8.335228"/>
+      <trkpt lat="56.710450" lon="8.336528"/>
+      <trkpt lat="56.710205" lon="8.337329"/>
+      <trkpt lat="56.709912" lon="8.338286"/>
+      <trkpt lat="56.709619" lon="8.339242"/>
+      <trkpt lat="56.709479" lon="8.340076"/>
+      <trkpt lat="56.709443" lon="8.340652"/>
+      <trkpt lat="56.709472" lon="8.341461"/>
+      <trkpt lat="56.709476" lon="8.341566"/>
+      <trkpt lat="56.709333" lon="8.342284"/>
+      <trkpt lat="56.709299" lon="8.342704"/>
+      <trkpt lat="56.709381" lon="8.343015"/>
+      <trkpt lat="56.709567" lon="8.343288"/>
+      <trkpt lat="56.709973" lon="8.343576"/>
+      <trkpt lat="56.710121" lon="8.343791"/>
+      <trkpt lat="56.710465" lon="8.344823"/>
+      <trkpt lat="56.710523" lon="8.345244"/>
+      <trkpt lat="56.710594" lon="8.346735"/>
+      <trkpt lat="56.710666" lon="8.348225"/>
+      <trkpt lat="56.710624" lon="8.348923"/>
+    </trkseg>
+  </trk>
+</gpx>

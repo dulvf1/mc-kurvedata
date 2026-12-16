@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="mc-kurvedata" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata>
+    <name>#32 Bøged Strandvej - score 1651</name>
+    <copyright author="OpenStreetMap contributors"><license>https://opendatacommons.org/licenses/odbl/</license></copyright>
+  </metadata>
+  <trk>
+    <name>#32 Bøged Strandvej - score 1651</name>
+    <desc>score 1651, 3.9 km</desc>
+    <number>32</number>
+    <trkseg>
+      <trkpt lat="55.080070" lon="12.157647"/>
+      <trkpt lat="55.080104" lon="12.157756"/>
+      <trkpt lat="55.080147" lon="12.157835"/>
+      <trkpt lat="55.080703" lon="12.158393"/>
+      <trkpt lat="55.081123" lon="12.158814"/>
+      <trkpt lat="55.081278" lon="12.159053"/>
+      <trkpt lat="55.081850" lon="12.160200"/>
+      <trkpt lat="55.082251" lon="12.160967"/>
+      <trkpt lat="55.082408" lon="12.161269"/>
+      <trkpt lat="55.082576" lon="12.161591"/>
+      <trkpt lat="55.082725" lon="12.161876"/>
+      <trkpt lat="55.083171" lon="12.162646"/>
+      <trkpt lat="55.083239" lon="12.162696"/>
+      <trkpt lat="55.083293" lon="12.162701"/>
+      <trkpt lat="55.083330" lon="12.162686"/>
+      <trkpt lat="55.083370" lon="12.162634"/>
+      <trkpt lat="55.083552" lon="12.162159"/>
+      <trkpt lat="55.083599" lon="12.162099"/>
+      <trkpt lat="55.083645" lon="12.162066"/>
+      <trkpt lat="55.083705" lon="12.162052"/>
+      <trkpt lat="55.083768" lon="12.162066"/>
+      <trkpt lat="55.084307" lon="12.162461"/>
+      <trkpt lat="55.084846" lon="12.162855"/>
+      <trkpt lat="55.085592" lon="12.163334"/>
+      <trkpt lat="55.086177" lon="12.163679"/>
+      <trkpt lat="55.086819" lon="12.164117"/>
+      <trkpt lat="55.086878" lon="12.164198"/>
+      <trkpt lat="55.086906" lon="12.164295"/>
+      <trkpt lat="55.086913" lon="12.164422"/>
+      <trkpt lat="55.086858" lon="12.165416"/>
+      <trkpt lat="55.086803" lon="12.166410"/>
+      <trkpt lat="55.087324" lon="12.166393"/>
+      <trkpt lat="55.087845" lon="12.166375"/>
+      <trkpt lat="55.088172" lon="12.166339"/>
+      <trkpt lat="55.088392" lon="12.166234"/>
+      <trkpt lat="55.089142" lon="12.165699"/>
+      <trkpt lat="55.089891" lon="12.165165"/>
+      <trkpt lat="55.090153" lon="12.164926"/>
+      <trkpt lat="55.090412" lon="12.164418"/>
+      <trkpt lat="55.090531" lon="12.164254"/>
+      <trkpt lat="55.090651" lon="12.164160"/>
+      <trkpt lat="55.090809" lon="12.164116"/>
+      <trkpt lat="55.091345" lon="12.164150"/>
+      <trkpt lat="55.091880" lon="12.164184"/>
+      <trkpt lat="55.092187" lon="12.164203"/>
+      <trkpt lat="55.092889" lon="12.164244"/>
+      <trkpt lat="55.093300" lon="12.164221"/>
+      <trkpt lat="55.093877" lon="12.164101"/>
+      <trkpt lat="55.094454" lon="12.163981"/>
+      <trkpt lat="55.095020" lon="12.163865"/>
+      <trkpt lat="55.095040" lon="12.163861"/>
+      <trkpt lat="55.095732" lon="12.163713"/>
+      <trkpt lat="55.096304" lon="12.163591"/>
+      <trkpt lat="55.096370" lon="12.163576"/>
+      <trkpt lat="55.096615" lon="12.163519"/>
+      <trkpt lat="55.096683" lon="12.163443"/>
+      <trkpt lat="55.096720" lon="12.163343"/>
+      <trkpt lat="55.096748" lon="12.163109"/>
+      <trkpt lat="55.096780" lon="12.162319"/>
+      <trkpt lat="55.096812" lon="12.161529"/>
+      <trkpt lat="55.096837" lon="12.161168"/>
+      <trkpt lat="55.096869" lon="12.160287"/>
+      <trkpt lat="55.096903" lon="12.159846"/>
+      <trkpt lat="55.096925" lon="12.159650"/>
+      <trkpt lat="55.097094" lon="12.158496"/>
+      <trkpt lat="55.097263" lon="12.157341"/>
+      <trkpt lat="55.097447" lon="12.156082"/>
+      <trkpt lat="55.097632" lon="12.154823"/>
+      <trkpt lat="55.097816" lon="12.153564"/>
+      <trkpt lat="55.098000" lon="12.152305"/>
+      <trkpt lat="55.098058" lon="12.152021"/>
+      <trkpt lat="55.098355" lon="12.152110"/>
+      <trkpt lat="55.098467" lon="12.152064"/>
+      <trkpt lat="55.098572" lon="12.151934"/>
+      <trkpt lat="55.098598" lon="12.151811"/>
+      <trkpt lat="55.098675" lon="12.150749"/>
+      <trkpt lat="55.098725" lon="12.150436"/>
+      <trkpt lat="55.098825" lon="12.150150"/>
+      <trkpt lat="55.098978" lon="12.149832"/>
+      <trkpt lat="55.099326" lon="12.149300"/>
+      <trkpt lat="55.099657" lon="12.148959"/>
+      <trkpt lat="55.099770" lon="12.148768"/>
+      <trkpt lat="55.099862" lon="12.148486"/>
+      <trkpt lat="55.100027" lon="12.147371"/>
+      <trkpt lat="55.100087" lon="12.147140"/>
+      <trkpt lat="55.100211" lon="12.146892"/>
+      <trkpt lat="55.100715" lon="12.146261"/>
+      <trkpt lat="55.100833" lon="12.146183"/>
+      <trkpt lat="55.100912" lon="12.146180"/>
+      <trkpt lat="55.100998" lon="12.146235"/>
+      <trkpt lat="55.101603" lon="12.146971"/>
+      <trkpt lat="55.102209" lon="12.147708"/>
+      <trkpt lat="55.102814" lon="12.148444"/>
+      <trkpt lat="55.103060" lon="12.148744"/>
+      <trkpt lat="55.103386" lon="12.149141"/>
+      <trkpt lat="55.103475" lon="12.149217"/>
+      <trkpt lat="55.103532" lon="12.149214"/>
+      <trkpt lat="55.103563" lon="12.149212"/>
+    </trkseg>
+  </trk>
+</gpx>
