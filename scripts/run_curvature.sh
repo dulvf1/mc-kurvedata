@@ -8,7 +8,11 @@
 # curvature-collect needs less memory. Set PREPARE=0 to skip that step.
 #
 # The chain follows curvature's processing_chains/adams_default.sh, without the
-# US-only steps, and with a stricter gravel filter and no service roads.
+# US-only steps, with a stricter gravel filter and without residential roads.
+# The last step is scripts/curvy_tools.py from-msgpack instead of
+# curvature-output-geojson: it keeps the highway tag and length in metres, and
+# splits a collection where two ways do not meet. Set PYTHON to the Python that
+# has curvature's dependencies (default: python3).
 
 set -euo pipefail
 
@@ -22,12 +26,16 @@ input=$2
 output=$3
 min_score=${4:-300}
 prepare=${PREPARE:-1}
+python=${PYTHON:-python3}
+tools="$(cd "$(dirname "$0")" && pwd -P)/curvy_tools.py"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 
 # Keep in sync with UNPAVED_SURFACES in scripts/curvy_tools.py.
 unpaved='unpaved,compacted,dirt,earth,gravel,fine_gravel,sand,grass,grass_paver,ground,pebblestone,mud,clay,dirt/sand,soil,rock,woodchips,shells,salt,snow,ice'
-highways='motorway,trunk,primary,secondary,tertiary,unclassified,residential,trunk_link,primary_link,secondary_link,tertiary_link'
+# Keep in sync with EXCLUDED_HIGHWAYS in scripts/curvy_tools.py.
+excluded_highways='residential,service,living_street,track,path'
+highways='motorway,trunk,primary,secondary,tertiary,unclassified,trunk_link,primary_link,secondary_link,tertiary_link'
 
 if [[ "$input" == *.pbf && "$prepare" == "1" ]]; then
   echo "curvature-prepare: $input"
@@ -37,6 +45,7 @@ fi
 
 echo "curvature: min score $min_score"
 "$bin/curvature-collect" --highway_types "$highways" "$input" \
+  | "$bin/curvature-pp" filter_out_ways_with_tag --tag highway --values "$excluded_highways" \
   | "$bin/curvature-pp" filter_out_ways_with_tag --tag surface --values "$unpaved" \
   | "$bin/curvature-pp" filter_out_ways_with_tag --tag tracktype --values 'grade2,grade3,grade4,grade5' \
   | "$bin/curvature-pp" filter_out_ways_with_tag --tag area --values 'yes' \
@@ -60,7 +69,6 @@ echo "curvature: min score $min_score"
   | "$bin/curvature-pp" roll_up_curvature \
   | "$bin/curvature-pp" filter_collections_by_curvature --min "$min_score" \
   | "$bin/curvature-pp" sort_collections_by_sum --key curvature --direction DESC \
-  | "$bin/curvature-output-geojson" --units km \
-  > "$output.partial"
+  | "$python" "$tools" from-msgpack "$output.partial"
 mv "$output.partial" "$output"
 echo "curvature: wrote $output ($(wc -c < "$output") bytes)"

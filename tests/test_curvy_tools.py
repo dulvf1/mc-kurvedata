@@ -38,8 +38,10 @@ def wiggly_line(length_m=3000, amp_m=60, wavelen_m=300, step_m=5, y0=0.0):
 
 
 def feature(fid, score, name='Testvej', surface='paved', way_surface=None, ref=None,
-            coords=None, length=None):
+            coords=None, length=None, highway=None):
     tags = {}
+    if highway:
+        tags['highway'] = highway
     if name:
         tags['name'] = name
     if ref:
@@ -47,7 +49,7 @@ def feature(fid, score, name='Testvej', surface='paved', way_surface=None, ref=N
     if way_surface:
         tags['surface'] = way_surface
     coords = coords or wiggly_line()
-    return {
+    out = {
         'type': 'Feature',
         'id': fid,
         'geometry': {'type': 'LineString', 'coordinates': coords},
@@ -57,6 +59,9 @@ def feature(fid, score, name='Testvej', surface='paved', way_surface=None, ref=N
             'ways': [{'id': 1, 'tags': tags}],
         },
     }
+    if highway:
+        out['properties']['highway'] = highway
+    return out
 
 
 def collection(features):
@@ -123,7 +128,8 @@ class SelectTests(unittest.TestCase):
 
 class SimplifyTests(unittest.TestCase):
     def test_output_is_small_valid_geojson(self):
-        feats = ct.select_features([feature('a', 1500, ref='123', length=3940.0),
+        feats = ct.select_features([feature('a', 1500, ref='123', length=3940.4,
+                                            highway='secondary'),
                                     feature('b', 400, name=None)], 300)
         text, tol = ct.simplify_to_limit(feats, 5_000_000)
         self.assertEqual(tol, ct.DEFAULT_TOLERANCES_M[0])
@@ -132,8 +138,13 @@ class SimplifyTests(unittest.TestCase):
         self.assertIn('OpenStreetMap', data['attribution'])
         self.assertEqual(len(data['features']), 2)
         first = data['features'][0]
-        self.assertEqual(first['properties'], {'score': 1500, 'km': 3.9, 'name': 'Testvej'})
-        self.assertNotIn('name', data['features'][1]['properties'])
+        self.assertEqual(first['properties'],
+                         {'score': 1500, 'length': 3940, 'highway': 'secondary',
+                          'name': 'Testvej'})
+        second = data['features'][1]['properties']
+        self.assertNotIn('name', second)
+        self.assertNotIn('highway', second)
+        self.assertGreater(second['length'], 2900)
         for lon, lat in first['geometry']['coordinates']:
             self.assertEqual(lon, round(lon, 5))
             self.assertEqual(lat, round(lat, 5))
@@ -192,6 +203,162 @@ class GpxTests(unittest.TestCase):
         self.assertIn('#1 unnamed road - score 500', gpx)
 
 
+def seg_way(wid, coords, tags=None, curv_per_seg=10.0, first_ref=None):
+    """A way as curvature-pp has it after add_segments: coords are [lon, lat];
+    curvature's own coords and segment ends are (lat, lon)."""
+    latlon = [(lat, lon) for lon, lat in coords]
+    first_ref = first_ref if first_ref is not None else wid * 1000
+    segments = []
+    for a, b in zip(latlon, latlon[1:]):
+        segments.append({'start': a, 'end': b,
+                         'length': ct.line_length_m([[a[1], a[0]], [b[1], b[0]]]),
+                         'curvature': curv_per_seg, 'curvature_level': 1})
+    return {'id': wid, 'tags': dict(tags or {}), 'coords': latlon,
+            'refs': list(range(first_ref, first_ref + len(latlon))),
+            'segments': segments}
+
+
+def max_step_m(coords):
+    return max(ct.line_length_m([a, b]) for a, b in zip(coords, coords[1:]))
+
+
+class CollectionToFeaturesTests(unittest.TestCase):
+    """Turning curvature's msgpack collections into GeoJSON features."""
+
+    def test_connected_ways_make_one_feature(self):
+        line = wiggly_line(length_m=2000)
+        w1 = seg_way(1, line[:301], {'name': 'Skovvej', 'highway': 'tertiary'})
+        w2 = seg_way(2, line[300:], {'name': 'Skovvej', 'highway': 'secondary'})
+        w2['refs'][0] = w1['refs'][-1]  # shared node
+        feats = ct.collection_to_features({'join_type': 'name', 'join_data': 'Skovvej',
+                                           'ways': [w1, w2]})
+        self.assertEqual(len(feats), 1)
+        f = feats[0]
+        self.assertEqual(f['geometry']['coordinates'][0], line[0])
+        self.assertEqual(len(f['geometry']['coordinates']), len(line))
+        self.assertAlmostEqual(f['properties']['length'], ct.line_length_m(line), delta=1)
+        self.assertEqual(f['properties']['name'], 'Skovvej')
+        self.assertEqual(f['properties']['curvature'], 10 * (len(line) - 1))
+        self.assertEqual(f['properties']['highway'], 'tertiary')  # the longer way
+        self.assertEqual(f['properties']['ways'][1]['tags']['highway'], 'secondary')
+
+    def test_gap_between_ways_splits_the_feature(self):
+        # Two pieces of the same road with 600 m between them must never be
+        # drawn as one line with a jump.
+        a = wiggly_line(length_m=1500)
+        b = wiggly_line(length_m=1500, y0=600)
+        feats = ct.collection_to_features({'ways': [
+            seg_way(1, a, {'name': 'Hopvej', 'highway': 'tertiary'}),
+            seg_way(2, b, {'name': 'Hopvej', 'highway': 'tertiary'}),
+        ]})
+        self.assertEqual(len(feats), 2)
+        for f in feats:
+            coords = f['geometry']['coordinates']
+            self.assertLess(max_step_m(coords), 150)
+            self.assertAlmostEqual(f['properties']['length'], ct.line_length_m(coords), delta=1)
+        self.assertNotEqual(feats[0]['id'], feats[1]['id'])
+
+    def test_gap_inside_a_way_splits_the_feature(self):
+        a = wiggly_line(length_m=1000)
+        b = wiggly_line(length_m=1000, y0=400)
+        w = seg_way(1, a + b, {'name': 'Hopvej'})
+        # Remove the segment that bridges the gap, as a filter would.
+        del w['segments'][len(a) - 1]
+        feats = ct.collection_to_features({'ways': [w]})
+        self.assertEqual([len(f['geometry']['coordinates']) for f in feats], [len(a), len(b)])
+
+    def test_name_with_shared_ref(self):
+        line = wiggly_line(length_m=1000)
+        w = seg_way(1, line, {'name': 'Ringvej', 'ref': '315', 'highway': 'secondary',
+                              'surface': 'asphalt', 'maxspeed': '80'})
+        f = ct.collection_to_features({'ways': [w]})[0]
+        self.assertEqual(f['properties']['name'], 'Ringvej (315)')
+        self.assertEqual(f['properties']['ways'][0]['tags'],
+                         {'name': 'Ringvej', 'ref': '315', 'highway': 'secondary',
+                          'surface': 'asphalt'})
+
+
+class HighwayAndLengthTests(unittest.TestCase):
+    def test_residential_and_similar_are_dropped(self):
+        feats = [feature(h, 1000, highway=h) for h in
+                 ('residential', 'service', 'living_street', 'track', 'path',
+                  'primary', 'secondary', 'tertiary', 'unclassified')]
+        feats.append(feature('none', 1000))
+        kept = sorted(f['id'] for f in ct.select_features(feats, 300))
+        self.assertEqual(kept, ['none', 'primary', 'secondary', 'tertiary', 'unclassified'])
+
+    def test_way_highway_is_checked_too(self):
+        f = feature('a', 1000)
+        f['properties']['ways'].append({'id': 2, 'tags': {'highway': 'residential'}})
+        self.assertEqual(ct.select_features([f], 300), [])
+
+    def test_min_length(self):
+        feats = [feature('short', 2000, coords=wiggly_line(length_m=800)),
+                 feature('long', 1000, coords=wiggly_line(length_m=3200))]
+        self.assertEqual([f['id'] for f in ct.select_features(feats, 300, min_length_m=3000)],
+                         ['long'])
+        self.assertEqual(len(ct.select_features(feats, 300, min_length_m=0)), 2)
+
+    def test_excluded_list_matches_shell_script(self):
+        with open(os.path.join(ROOT, 'scripts', 'run_curvature.sh'), encoding='utf-8') as f:
+            text = f.read()
+        line = [ln for ln in text.splitlines() if ln.startswith("excluded_highways='")][0]
+        self.assertEqual(set(line.split("'")[1].split(',')), set(ct.EXCLUDED_HIGHWAYS))
+        included = [ln for ln in text.splitlines() if ln.startswith("highways='")][0]
+        for h in included.split("'")[1].split(','):
+            self.assertNotIn(h, ct.EXCLUDED_HIGHWAYS)
+
+
+class GpxSplitTests(unittest.TestCase):
+    def test_no_step_over_150_m_in_a_track(self):
+        # A straight road with nodes 800 m apart is on the road, but the GPX
+        # must still have points close enough that a jump would stand out.
+        coords = [[LON0 + i * 800 / M_LON, LAT0] for i in range(6)]
+        gpx = ct.to_gpx([feature('a', 500, coords=coords)], 50)
+        pts = ET.fromstring(gpx).findall('g:trk/g:trkseg/g:trkpt', GPX_NS)
+        ll = [[float(p.get('lon')), float(p.get('lat'))] for p in pts]
+        self.assertLessEqual(max_step_m(ll), 100.5)
+        self.assertEqual(ll[0], [round(c, 6) for c in coords[0]])
+        self.assertAlmostEqual(ct.line_length_m(ll), 4000, delta=5)
+
+    def test_slug(self):
+        self.assertEqual(ct.slug('Fynshovedvej (315)'), 'fynshovedvej-315')
+        self.assertEqual(ct.slug('Åbjergskovvej'), 'aabjergskovvej')
+        self.assertEqual(ct.slug('Sønder Vilstrupvej'), 'soender-vilstrupvej')
+        self.assertEqual(ct.slug('Tørskindvej / Æblevej'), 'toerskindvej-aeblevej')
+        self.assertEqual(ct.slug(''), 'unnamed-road')
+
+    def test_cli_writes_one_file_per_route(self):
+        feats = [feature('f%d' % i, 2000 - i, name='Vej %d' % i,
+                         coords=wiggly_line(length_m=3200, y0=i * 500)) for i in range(3)]
+        feats.append(feature('kort', 5000, name='Kortvej', coords=wiggly_line(length_m=900)))
+        with tempfile.TemporaryDirectory() as d:
+            src = os.path.join(d, 'raw.geojson')
+            with open(src, 'w', encoding='utf-8') as f:
+                json.dump(collection(feats), f)
+            out_dir = os.path.join(d, 'top50')
+            os.makedirs(out_dir)
+            with open(os.path.join(out_dir, '99-old.gpx'), 'w') as f:
+                f.write('old')
+            zip_path = os.path.join(d, 'top50.zip')
+            rc = ct.main(['top-gpx', src, os.path.join(d, 'top50.gpx'),
+                          '--min-km', '3', '--dir', out_dir, '--zip', zip_path])
+            self.assertEqual(rc, 0)
+            self.assertEqual(sorted(os.listdir(out_dir)),
+                             ['01-vej-0.gpx', '02-vej-1.gpx', '03-vej-2.gpx'])
+            root = ET.parse(os.path.join(out_dir, '02-vej-1.gpx')).getroot()
+            tracks = root.findall('g:trk', GPX_NS)
+            self.assertEqual(len(tracks), 1)
+            self.assertEqual(tracks[0].find('g:name', GPX_NS).text, '#2 Vej 1 - score 1999')
+            all_tracks = ET.parse(os.path.join(d, 'top50.gpx')).getroot().findall('g:trk', GPX_NS)
+            self.assertNotIn('Kortvej', [t.find('g:name', GPX_NS).text for t in all_tracks])
+            import zipfile
+            with zipfile.ZipFile(zip_path) as z:
+                self.assertEqual(sorted(z.namelist()),
+                                 ['top50/01-vej-0.gpx', 'top50/02-vej-1.gpx',
+                                  'top50/03-vej-2.gpx'])
+
+
 class ManifestTests(unittest.TestCase):
     def test_manifest(self):
         with tempfile.TemporaryDirectory() as d:
@@ -234,21 +401,36 @@ class EndToEndTests(unittest.TestCase):
                            check=True, env=env)
             curvy = os.path.join(d, 'curvy.geojson')
             gpx = os.path.join(d, 'top50.gpx')
+            top_dir = os.path.join(d, 'top50')
+            with open(raw, encoding='utf-8') as f:
+                raw_feats = json.load(f)['features']
+            # Boligvej is as curvy as Svingvej, but residential.
+            self.assertNotIn('Boligvej', [x['properties']['name'] for x in raw_feats])
+            for x in raw_feats:
+                self.assertGreater(x['properties']['length'], 0)
+                self.assertIn(x['properties']['highway'], ('primary', 'secondary', 'tertiary'))
+                self.assertLess(max_step_m(x['geometry']['coordinates']), 150)
+
             self.assertEqual(ct.main(['simplify', raw, curvy, '--min-score', '300']), 0)
-            self.assertEqual(ct.main(['top-gpx', raw, gpx, '--min-score', '300']), 0)
+            self.assertEqual(ct.main(['top-gpx', raw, gpx, '--min-score', '300',
+                                      '--min-km', '2', '--dir', top_dir]), 0)
 
             with open(curvy, encoding='utf-8') as f:
-                names = [x['properties'].get('name') for x in json.load(f)['features']]
-            # Svingvej is the most curvy; Grusvej (gravel), Skovspor (track)
-            # and Lige vej (straight) must not be there.
+                props = [x['properties'] for x in json.load(f)['features']]
+            names = [p.get('name') for p in props]
+            # Svingvej is the most curvy; Grusvej (gravel), Skovspor (track),
+            # Lige vej (straight) and Boligvej (residential) must not be there.
             self.assertEqual(names[0], 'Svingvej (123)')
+            self.assertEqual(props[0]['highway'], 'secondary')
+            self.assertAlmostEqual(props[0]['length'], 3956, delta=2)
             self.assertIn('Bakkevej', names)
-            for bad in ('Grusvej', 'Skovspor', 'Lige vej'):
+            for bad in ('Grusvej', 'Skovspor', 'Lige vej', 'Boligvej'):
                 self.assertNotIn(bad, names)
             tracks = ET.parse(gpx).getroot().findall('g:trk', GPX_NS)
             self.assertEqual(len(tracks), len(names))
             self.assertTrue(tracks[0].find('g:name', GPX_NS).text.startswith('#1 Svingvej (123)'))
-
+            self.assertEqual(sorted(os.listdir(top_dir)),
+                             ['01-svingvej-123.gpx', '02-bakkevej.gpx'])
 
 if __name__ == '__main__':
     unittest.main()

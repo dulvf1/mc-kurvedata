@@ -9,8 +9,16 @@ on:
         description: "Minimum curvature score (300 = mildly curvy, 1000 = very curvy)"
         required: true
         default: "300"
+      top_min_km:
+        description: "Shortest section in top50 (km)"
+        required: true
+        default: "3"
+      map_min_km:
+        description: "Shortest section in curvy.geojson, the map layer (km)"
+        required: true
+        default: "1"
       commit:
-        description: "Commit curvy.geojson and top50.gpx to packs/dk/"
+        description: "Commit curvy.geojson, top50.gpx and top50/ to packs/dk/"
         type: boolean
         default: true
 
@@ -35,8 +43,12 @@ jobs:
       - name: Check input
         env:
           MIN_SCORE: ${{ inputs.min_score }}
+          TOP_MIN_KM: ${{ inputs.top_min_km }}
+          MAP_MIN_KM: ${{ inputs.map_min_km }}
         run: |
           [[ "$MIN_SCORE" =~ ^[0-9]+$ ]] || { echo "::error::min_score must be a whole number"; exit 1; }
+          [[ "$TOP_MIN_KM" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "::error::top_min_km must be a number"; exit 1; }
+          [[ "$MAP_MIN_KM" =~ ^[0-9]+(\.[0-9]+)?$ ]] || { echo "::error::map_min_km must be a number"; exit 1; }
 
       - name: Read pinned curvature version
         id: pin
@@ -80,12 +92,17 @@ jobs:
       - name: Run curvature
         run: scripts/run_curvature.sh curvature-src work/denmark-latest.osm.pbf work/raw.geojson "${{ inputs.min_score }}"
 
-      - name: Simplify GeoJSON and write top50.gpx
+      - name: Simplify GeoJSON and write top50.gpx and top50/
+        env:
+          MIN_SCORE: ${{ inputs.min_score }}
+          TOP_MIN_KM: ${{ inputs.top_min_km }}
+          MAP_MIN_KM: ${{ inputs.map_min_km }}
         run: |
           python scripts/curvy_tools.py simplify work/raw.geojson packs/dk/curvy.geojson \
-            --min-score "${{ inputs.min_score }}" --max-bytes "$MAX_BYTES"
+            --min-score "$MIN_SCORE" --min-km "$MAP_MIN_KM" --max-bytes "$MAX_BYTES"
           python scripts/curvy_tools.py top-gpx work/raw.geojson packs/dk/top50.gpx \
-            --min-score "${{ inputs.min_score }}" --count 50
+            --min-score "$MIN_SCORE" --min-km "$TOP_MIN_KM" --count 50 \
+            --dir packs/dk/top50 --zip work/top50.zip
 
       - name: Fail if curvy.geojson is over 5 MB
         run: |
@@ -110,6 +127,7 @@ jobs:
             echo "- OSM data: ${OSM_TIMESTAMP:-unknown}"
             echo "- curvature: \`${{ steps.pin.outputs.sha }}\`"
             echo "- min score: ${{ inputs.min_score }}"
+            echo "- min length: top50 ${{ inputs.top_min_km }} km, map ${{ inputs.map_min_km }} km"
             echo "- curvy.geojson: $(stat -c %s packs/dk/curvy.geojson) bytes"
             echo ""
             echo "Top 10:"
@@ -124,6 +142,16 @@ jobs:
             packs/dk/curvy.geojson
             packs/dk/top50.gpx
             packs/dk/manifest.json
+            work/top50.zip
+          retention-days: 90
+          if-no-files-found: error
+
+      # Downloads as top50.zip: one GPX file per section.
+      - name: Upload top50 files
+        uses: actions/upload-artifact@v6
+        with:
+          name: top50
+          path: packs/dk/top50/
           retention-days: 90
           if-no-files-found: error
 
@@ -132,10 +160,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add packs/dk/curvy.geojson packs/dk/top50.gpx packs/dk/manifest.json
+          git add -A packs/dk/curvy.geojson packs/dk/top50.gpx packs/dk/top50 packs/dk/manifest.json
           if git diff --cached --quiet; then
             echo "No changes to commit."
             exit 0
           fi
-          git commit -m "Update DK curvature data (OSM ${OSM_TIMESTAMP:-unknown}, min score ${{ inputs.min_score }})"
+          git commit -m "Update DK curvature data (OSM ${OSM_TIMESTAMP:-unknown}, min score ${{ inputs.min_score }}, top50 >= ${{ inputs.top_min_km }} km)"
           git push
