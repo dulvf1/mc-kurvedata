@@ -83,8 +83,8 @@ jobs:
         run: |
           mkdir -p work
           cd work
-          curl -fsSL --retry 3 -o denmark-latest.osm.pbf "$PBF_URL"
-          curl -fsSL --retry 3 -o denmark-latest.osm.pbf.md5 "$PBF_URL.md5"
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 30 -o denmark-latest.osm.pbf "$PBF_URL"
+          curl -fsSL --retry 5 --retry-all-errors --retry-delay 30 -o denmark-latest.osm.pbf.md5 "$PBF_URL.md5"
           md5sum -c denmark-latest.osm.pbf.md5
           ls -l denmark-latest.osm.pbf
           echo "OSM_TIMESTAMP=$(osmium fileinfo -g header.option.osmosis_replication_timestamp denmark-latest.osm.pbf || true)" >> "$GITHUB_ENV"
